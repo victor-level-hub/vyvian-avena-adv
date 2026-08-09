@@ -276,6 +276,7 @@ function TicketModal({ ticketId, onClose, onChanged, readOnlyInicial }) {
   const [histAberto, setHistAberto] = useState(false); // histórico recolhido por defeito
   const [loading, setLoading] = useState(!!ticketId);
   const [busy, setBusy] = useState(false);
+  const [instrucoes, setInstrucoes] = useState('');   // prompt gerado para o Claude (editável)
   const [transcrevendo, setTranscrevendo] = useState(false);
 
   // comForm=false: refresca ticket/anexos/histórico SEM tocar no formulário — usado
@@ -450,6 +451,62 @@ function TicketModal({ ticketId, onClose, onChanged, readOnlyInicial }) {
   };
 
   const anexosPor = (tipo) => anexos.filter((a) => a.tipo === tipo);
+
+  /* ---------- instruções para o Claude (prompt de correção em sessão) ---------- */
+  const gerarInstrucoes = () => {
+    const t = ticket || {};
+    const linhas = [];
+    const anexosAbertura = anexos.filter((a) => a.tipo !== 'print_conclusao');
+    linhas.push(`Resolver o ticket ${t.id || '(por criar)'} do Apoio Técnico do site da Dra. Vyvian`);
+    linhas.push('(repo victor-level-hub/vyvian-avena-adv · worker vyvian-avena-adv · D1 vyvian-avena-db 49e587e4-cb1c-486e-ab7a-cf2907fff09e).');
+    linhas.push('');
+    linhas.push('DADOS DO TICKET');
+    linhas.push(`- ID: ${t.id || '—'} · Título: "${form.titulo || t.titulo || '—'}"`);
+    linhas.push(`- Status: ${(STATUS_META[t.status] || {}).label || t.status || '—'} · Urgência: ${(URGENCIA_META[form.urgencia] || {}).label || form.urgencia || '—'}${t.complexidade ? ` · Complexidade (IA): ${COMPLEX_META[t.complexidade] || t.complexidade}` : ''}`);
+    linhas.push(`- Criado por: ${form.criado_por || t.criado_por || '—'}${t.data_abertura ? ` · Aberto a ${fmtData(t.data_abertura)}${t.hora_abertura ? ` às ${t.hora_abertura}` : ''}` : ''}${form.data_prazo ? ` · Prazo: ${fmtData(form.data_prazo)}` : ''}`);
+    linhas.push('');
+    linhas.push('DESCRIÇÃO DO PEDIDO (texto original)');
+    linhas.push(`"${(form.descricao || t.descricao || '').trim() || '—'}"`);
+    if ((form.plano_ia || '').trim()) {
+      linhas.push('');
+      linhas.push('PLANO PROPOSTO PELA ANÁLISE IA');
+      linhas.push((form.plano_ia || '').trim());
+    }
+    if ((form.impedimentos || '').trim()) {
+      linhas.push('');
+      linhas.push('IMPEDIMENTOS JÁ REGISTADOS');
+      linhas.push((form.impedimentos || '').trim());
+    }
+    if (anexosAbertura.length) {
+      linhas.push('');
+      linhas.push('ANEXOS DO PEDIDO (R2, bucket vyvian-recibos — abrir antes de mexer)');
+      for (const a of anexosAbertura) linhas.push(`- [${ANEXO_LABEL[a.tipo] || a.tipo}] ${a.r2_key}`);
+    }
+    linhas.push('');
+    linhas.push('REGRAS DE EXECUÇÃO');
+    linhas.push('- Seguir a skill `automatizacao` (token Cloudflare do cofre, deploy direto via wrangler, sync do repo GitHub a seguir) e `claude/deploy-cloudflare-procedimento.md` (verificar base == produção ANTES do deploy).');
+    linhas.push('- Testar a correção antes do deploy e inspecionar o resultado.');
+    linhas.push(`- NO FIM, OBRIGATÓRIO — fechar o ticket preenchendo automaticamente o campo «Como foi efetuada a resolução»:`);
+    linhas.push(`  UPDATE tickets SET resolucao = '<resumo claro do que foi feito, em PT, para a Dra. ler>', status = 'resolvido', updated_at = datetime('now') WHERE id = '${t.id || ''}';`);
+    linhas.push(`  INSERT INTO ticket_log (ticket_id, evento, detalhe, autor) VALUES ('${t.id || ''}', 'resolucao', 'Resolvido em sessão Claude — resumo no campo de resolução.', 'Claude');`);
+    linhas.push('- Se não for possível avançar, preencher antes o campo «Impedimentos» (UPDATE tickets SET impedimentos=..., status=\'impedimento\') com o motivo concreto.');
+    linhas.push('- Mostrar na conversa um print/PDF de evidência da correção para aprovação.');
+    setInstrucoes(linhas.join('\n'));
+    admToast('Instruções geradas — revise e copie.');
+  };
+
+  const copiarInstrucoes = async () => {
+    if (!instrucoes.trim()) { admToast('Gere primeiro as instruções.', { kind: 'error' }); return; }
+    try { await navigator.clipboard.writeText(instrucoes); admToast('Instruções copiadas para a área de transferência.'); }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = instrucoes; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); admToast('Instruções copiadas para a área de transferência.'); }
+      catch { admToast('Não consegui copiar — selecione o texto e copie manualmente.', { kind: 'error' }); }
+      document.body.removeChild(ta);
+    }
+  };
+
   const st = ticket ? (STATUS_META[ticket.status] || STATUS_META.aberto) : null;
   const label = { display: 'block', fontSize: 9, fontWeight: 800, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: 7 };
   const area = { width: '100%', minHeight: 90, resize: 'vertical', padding: '10px 14px', fontSize: 13.5, lineHeight: 1.55, caretColor: 'var(--gold)' };
@@ -570,6 +627,25 @@ function TicketModal({ ticketId, onClose, onChanged, readOnlyInicial }) {
                 <span style={label}>Impedimentos</span>
                 <AutoTextarea className="field" style={area} minHeight={66} value={form.impedimentos} onChange={(e) => set('impedimentos')(e.target.value)} disabled={ro}
                               placeholder="Preenchido por quem não conseguir avançar (ex.: falta de token da API, falta de créditos, programa por instalar…)" />
+              </div>
+
+              {/* instruções para o Claude (prompt de correção) */}
+              <div className="glass" style={{ padding: '16px 18px', border: '1px solid var(--edge-2)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+                  <span style={{ ...label, marginBottom: 0 }}>Instruções para o Claude</span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={gerarInstrucoes} disabled={!ticket}
+                            data-tip={ticket ? 'Monta o prompt completo do ticket para colar numa sessão Claude' : 'Guarde primeiro o ticket'}>
+                      <Icon name="spark" size={12} />Gerar instruções
+                    </button>
+                    <button type="button" className="btn btn-ghost btn-sm" onClick={copiarInstrucoes} disabled={!instrucoes.trim()}
+                            data-tip="Copia o texto abaixo para colar na sessão Claude">
+                      <Icon name="doc" size={12} />Copiar instruções
+                    </button>
+                  </div>
+                </div>
+                <AutoTextarea className="field" style={area} minHeight={110} value={instrucoes} onChange={(e) => setInstrucoes(e.target.value)}
+                              placeholder="Clique em «Gerar instruções» para montar o prompt com todos os dados do ticket. O texto fica editável — ajuste o que for preciso antes de copiar. O prompt já ordena ao Claude preencher o campo «Como foi efetuada a resolução» quando terminar." />
               </div>
 
               {/* conclusão */}

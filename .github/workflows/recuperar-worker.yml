@@ -3,7 +3,9 @@
 # deploys diretos do celular. Apagar depois da sincronização.
 name: Recuperar worker de producao
 on:
-  workflow_dispatch: {}
+  push:
+    branches: [claude/deploys-pendentes-mobile-t07y11]
+    paths: ['.github/workflows/recuperar-worker.yml']
 permissions:
   contents: write
 concurrency: recuperar-worker

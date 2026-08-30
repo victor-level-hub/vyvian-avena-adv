@@ -15,32 +15,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: claude/deploys-pendentes-mobile-t07y11 }
-      - name: Descarregar script e metadados
+      - name: Descarregar script (varios endpoints)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -e
           AID=0ec92e050344e6d5f12b73a4d0c690e4
           NAME=vyvian-avena-adv
+          VID=12f30b1f-7f34-4cee-b3a4-ea58f8fbd880
           OUT=recuperacao/2026-08-30-worker
           mkdir -p "$OUT"
-          # conteúdo do worker (multipart com todos os módulos)
-          curl -sS -D "$OUT/content.headers" \
+          # 1) content/v2 (multipart com todos os modulos)
+          curl -sS -D "$OUT/v2.headers" \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME/content" \
-            -o "$OUT/content.raw"
-          # histórico de deployments e versões (datas/ids — sem segredos)
-          curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME/deployments" \
-            -o "$OUT/deployments.json"
-          curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME/versions" \
-            -o "$OUT/versions.json"
+            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME/content/v2" \
+            -o "$OUT/v2.raw" || true
+          # 2) endpoint clássico com Accept multipart
+          curl -sS -D "$OUT/classic.headers" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H "Accept: multipart/form-data" \
+            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME" \
+            -o "$OUT/classic.raw" || true
+          # 3) detalhe da versão em produção (inclui modules em algumas contas)
+          curl -sS -D "$OUT/version.headers" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME/versions/$VID" \
+            -o "$OUT/version.raw" || true
+          rm -f "$OUT/content.headers" "$OUT/content.raw"
           ls -la "$OUT"
       - name: Commit no branch
         run: |
           git config user.name "recuperacao-worker"
           git config user.email "recuperacao@vyavenaadv.com"
-          git add recuperacao/2026-08-30-worker
-          git commit -m "Recuperacao: worker de producao para diff [skip ci]"
+          git add -A recuperacao/2026-08-30-worker
+          git commit -m "Recuperacao: conteudo do worker de producao [skip ci]"
           git push

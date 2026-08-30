@@ -1,8 +1,9 @@
-# TEMPORÁRIO (branch claude/deploys-pendentes-mobile-t07y11): deploy dos
-# pendentes — main (coluna Prazo + Editar no Apoio, nunca deployados) unido às
-# features recuperadas do deploy direto de 12 ago (público dos temas + tema dark).
+# TEMPORÁRIO (branch claude/deploys-pendentes-mobile-t07y11): verificação de
+# renderização da Área Privada em produção após o deploy dos pendentes
+# (regra do TODO de 29 jul: hash do bundle não chega — é preciso browser real,
+# token falso em sessionStorage, .adm-sidebar presente e zero pageerror).
 # Apagar este ficheiro antes do merge para main.
-name: Deploy pendentes (celular)
+name: Verificar admin em producao
 on:
   push:
     branches: [claude/deploys-pendentes-mobile-t07y11]
@@ -11,45 +12,32 @@ permissions:
   contents: read
 concurrency: recuperar-worker
 jobs:
-  deploy:
+  verificar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - run: npm ci
-      - run: npm run build
-      - name: Migracao 0035 — registar (colunas ja existem) ou aplicar
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        with: { node-version: 22 }
+      - run: npm i playwright && npx playwright install --with-deps chromium
+      - name: Renderizacao do /admin/painel
         run: |
-          set -e
-          npx wrangler d1 execute vyvian-avena-db --remote --json \
-            --command "PRAGMA table_info(insight_topics);" > cols.json
-          if grep -q '"alcance"' cols.json; then
-            echo "Colunas ja existem em producao — registar 0035 como aplicada."
-            npx wrangler d1 execute vyvian-avena-db --remote --command \
-              "INSERT INTO d1_migrations (name) SELECT '0035_topics_alcance.sql' WHERE NOT EXISTS (SELECT 1 FROM d1_migrations WHERE name='0035_topics_alcance.sql');"
-          else
-            echo "Colunas em falta — aplicar os ALTER e registar."
-            npx wrangler d1 execute vyvian-avena-db --remote --command \
-              "ALTER TABLE insight_topics ADD COLUMN alcance TEXT;"
-            npx wrangler d1 execute vyvian-avena-db --remote --command \
-              "ALTER TABLE insight_topics ADD COLUMN publico_alvo TEXT;"
-            npx wrangler d1 execute vyvian-avena-db --remote --command \
-              "INSERT INTO d1_migrations (name) SELECT '0035_topics_alcance.sql' WHERE NOT EXISTS (SELECT 1 FROM d1_migrations WHERE name='0035_topics_alcance.sql');"
-          fi
-      - name: Deploy
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy
-      - name: Verificacao pos-deploy
-        run: |
-          set -e
-          sleep 10
-          # API continua a chegar ao worker (guarda do run_worker_first)
-          code=$(curl -s -o /dev/null -w "%{http_code}" "https://vyavenaadv.com/api/insights/topics?v=$RANDOM")
-          echo "GET /api/insights/topics -> $code (esperado 401)"
-          [ "$code" = "401" ]
-          # bundle novo no ar
-          curl -s "https://vyavenaadv.com/?v=$RANDOM" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1
+          cat > check.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          const b = await chromium.launch();
+          const ctx = await b.newContext({ ignoreHTTPSErrors: true });
+          const p = await ctx.newPage();
+          const errs = [];
+          p.on('pageerror', (e) => errs.push(String(e)));
+          await p.goto('https://vyavenaadv.com/?v=' + Math.random(), { waitUntil: 'domcontentloaded' });
+          await p.evaluate(() => {
+            sessionStorage.setItem('vyvian_admin_token', 'token-falso');
+            sessionStorage.setItem('vyvian_admin_user', JSON.stringify({ nome: 'Verificacao', email: 'x@x', perfil: 'ativo', permissoes: ['painel','clientes','parcelas','calendario','notificacoes','estatisticas','apoio','configuracoes'] }));
+          });
+          await p.goto('https://vyavenaadv.com/admin/painel?v=' + Math.random(), { waitUntil: 'networkidle' }).catch(() => {});
+          await p.waitForTimeout(2500);
+          const sidebar = await p.$('.adm-sidebar');
+          console.log('adm-sidebar presente:', !!sidebar);
+          console.log('pageerrors:', errs.length, errs.slice(0, 5));
+          await b.close();
+          if (!sidebar || errs.length) process.exit(1);
+          EOF
+          node check.mjs

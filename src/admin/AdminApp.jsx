@@ -39,6 +39,13 @@ function PermGate({ perm, children }) {
 // ===== Layout para páginas autenticadas =====
 function AuthenticatedLayout({ children }) {
   const location = useLocation();
+  // Espelha o tema das Redes Sociais no <html> (scrollbars e color-scheme do
+  // browser seguem o dark da Área Privada); remove ao sair do admin.
+  React.useEffect(() => {
+    const t = localStorage.getItem('rs-theme') || 'dark';
+    document.documentElement.setAttribute('data-adm-theme', t);
+    return () => document.documentElement.removeAttribute('data-adm-theme');
+  }, []);
   return (
     <div className="adm-root">
       <div className="adm-layout">

@@ -1,52 +1,55 @@
-# TEMPORÁRIO (branch claude/deploys-pendentes-mobile-t07y11): recupera o script
-# do worker em produção para diff com o repo — a produção ficou à frente após
-# deploys diretos do celular. Apagar depois da sincronização.
-name: Recuperar worker de producao
+# TEMPORÁRIO (branch claude/deploys-pendentes-mobile-t07y11): deploy dos
+# pendentes — main (coluna Prazo + Editar no Apoio, nunca deployados) unido às
+# features recuperadas do deploy direto de 12 ago (público dos temas + tema dark).
+# Apagar este ficheiro antes do merge para main.
+name: Deploy pendentes (celular)
 on:
   push:
     branches: [claude/deploys-pendentes-mobile-t07y11]
     paths: ['.github/workflows/recuperar-worker.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency: recuperar-worker
 jobs:
-  recuperar:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: { ref: claude/deploys-pendentes-mobile-t07y11 }
-      - name: Descarregar script (varios endpoints)
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm ci
+      - run: npm run build
+      - name: Migracao 0035 — registar (colunas ja existem) ou aplicar
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -e
-          AID=0ec92e050344e6d5f12b73a4d0c690e4
-          NAME=vyvian-avena-adv
-          VID=12f30b1f-7f34-4cee-b3a4-ea58f8fbd880
-          OUT=recuperacao/2026-08-30-worker
-          mkdir -p "$OUT"
-          # 1) content/v2 (multipart com todos os modulos)
-          curl -sS -D "$OUT/v2.headers" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME/content/v2" \
-            -o "$OUT/v2.raw" || true
-          # 2) endpoint clássico com Accept multipart
-          curl -sS -D "$OUT/classic.headers" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            -H "Accept: multipart/form-data" \
-            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME" \
-            -o "$OUT/classic.raw" || true
-          # 3) detalhe da versão em produção (inclui modules em algumas contas)
-          curl -sS -D "$OUT/version.headers" \
-            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$AID/workers/scripts/$NAME/versions/$VID" \
-            -o "$OUT/version.raw" || true
-          rm -f "$OUT/content.headers" "$OUT/content.raw"
-          ls -la "$OUT"
-      - name: Commit no branch
+          npx wrangler d1 execute vyvian-avena-db --remote --json \
+            --command "PRAGMA table_info(insight_topics);" > cols.json
+          if grep -q '"alcance"' cols.json; then
+            echo "Colunas ja existem em producao — registar 0035 como aplicada."
+            npx wrangler d1 execute vyvian-avena-db --remote --command \
+              "INSERT INTO d1_migrations (name) SELECT '0035_topics_alcance.sql' WHERE NOT EXISTS (SELECT 1 FROM d1_migrations WHERE name='0035_topics_alcance.sql');"
+          else
+            echo "Colunas em falta — aplicar os ALTER e registar."
+            npx wrangler d1 execute vyvian-avena-db --remote --command \
+              "ALTER TABLE insight_topics ADD COLUMN alcance TEXT;"
+            npx wrangler d1 execute vyvian-avena-db --remote --command \
+              "ALTER TABLE insight_topics ADD COLUMN publico_alvo TEXT;"
+            npx wrangler d1 execute vyvian-avena-db --remote --command \
+              "INSERT INTO d1_migrations (name) SELECT '0035_topics_alcance.sql' WHERE NOT EXISTS (SELECT 1 FROM d1_migrations WHERE name='0035_topics_alcance.sql');"
+          fi
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy
+      - name: Verificacao pos-deploy
         run: |
-          git config user.name "recuperacao-worker"
-          git config user.email "recuperacao@vyavenaadv.com"
-          git add -A recuperacao/2026-08-30-worker
-          git commit -m "Recuperacao: conteudo do worker de producao [skip ci]"
-          git push
+          set -e
+          sleep 10
+          # API continua a chegar ao worker (guarda do run_worker_first)
+          code=$(curl -s -o /dev/null -w "%{http_code}" "https://vyavenaadv.com/api/insights/topics?v=$RANDOM")
+          echo "GET /api/insights/topics -> $code (esperado 401)"
+          [ "$code" = "401" ]
+          # bundle novo no ar
+          curl -s "https://vyavenaadv.com/?v=$RANDOM" | grep -oE '/assets/index-[A-Za-z0-9_-]+\.js' | head -1

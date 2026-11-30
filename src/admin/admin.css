@@ -695,6 +695,39 @@
 .adm-root ::-webkit-scrollbar-thumb:hover,
 .adm-overlay ::-webkit-scrollbar-thumb:hover { background: var(--forest-soft); }
 
+/* Tema dark (segue o toggle das Redes Sociais via html[data-adm-theme]):
+   scrollbars dourados sobre o verde-escuro, incluindo a sidebar. */
+html[data-adm-theme="dark"] .adm-root,
+html[data-adm-theme="dark"] .adm-overlay,
+html[data-adm-theme="dark"] .adm-cmdk-list,
+html[data-adm-theme="dark"] .adm-select-menu,
+html[data-adm-theme="dark"] .adm-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212,181,133,.42) #0a1c18;
+}
+html[data-adm-theme="dark"] .adm-root ::-webkit-scrollbar,
+html[data-adm-theme="dark"] .adm-overlay ::-webkit-scrollbar,
+html[data-adm-theme="dark"] .adm-sidebar::-webkit-scrollbar { width: 9px; height: 9px; }
+html[data-adm-theme="dark"] .adm-root ::-webkit-scrollbar-track,
+html[data-adm-theme="dark"] .adm-overlay ::-webkit-scrollbar-track,
+html[data-adm-theme="dark"] .adm-sidebar::-webkit-scrollbar-track { background: #0a1c18; }
+html[data-adm-theme="dark"] .adm-root ::-webkit-scrollbar-thumb,
+html[data-adm-theme="dark"] .adm-overlay ::-webkit-scrollbar-thumb,
+html[data-adm-theme="dark"] .adm-sidebar::-webkit-scrollbar-thumb {
+  background: #d4b5856b;
+  border-radius: 6px;
+  border: 2px solid #0a1c18;
+}
+html[data-adm-theme="dark"] .adm-root ::-webkit-scrollbar-thumb:hover,
+html[data-adm-theme="dark"] .adm-overlay ::-webkit-scrollbar-thumb:hover,
+html[data-adm-theme="dark"] .adm-sidebar::-webkit-scrollbar-thumb:hover { background: #d4b5859e; }
+html[data-adm-theme="dark"] .adm-root ::-webkit-scrollbar-corner,
+html[data-adm-theme="dark"] .adm-overlay ::-webkit-scrollbar-corner { background: #0a1c18; }
+html[data-adm-theme="dark"] {
+  color-scheme: dark;
+  scrollbar-color: rgba(212,181,133,.42) #06120f;
+}
+
 /* ============ FASE 4 — skeleton loaders ============ */
 .adm-skel {
   display: inline-block;

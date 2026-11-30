@@ -47,6 +47,18 @@
 
 ## Concluídas recentemente
 
+- 30 ago 2026 — **Deploys pendentes do celular resolvidos** (branch `claude/deploys-pendentes-mobile-t07y11`):
+  a produção e o repo tinham divergido em DUAS frentes. (1) O deploy direto de 12 ago (wrangler, do PC,
+  sem sync) tinha posto em produção o **público dos temas do Insights** (campos `alcance`/`publico_alvo`,
+  prompt com 50% de peso no tamanho do público, teto de 60 para nicho, chip + «Quem é afetado» nos cartões)
+  e o **tema dark global do admin** (`html[data-adm-theme]`: scrollbars dourados e color-scheme) — nada disso
+  estava no repo, e o próximo deploy do `publicar.yml` iria REVERTER tudo. (2) O repo tinha a coluna Prazo e
+  o botão Editar do Apoio (`c6b11ef`) nunca deployados. Feito: worker de produção recuperado pela API do
+  Cloudflare (arquivado em `recuperacao/2026-08-30-worker/`), mudanças reconstruídas no fonte com conferência
+  byte a byte do bundle, migração `0035_topics_alcance.sql` (registada como aplicada — colunas já existiam no
+  D1), união das duas frentes **deployada e verificada** (browser real: `.adm-sidebar` OK, zero pageerror;
+  `/api/*` a responder 401 JSON). *Regra reforçada: depois de um deploy direto, sincronizar o repo NO PRÓPRIO DIA.*
+
 - 28 jul 2026 — **Redesign v3 da Área Privada completo (5/5)** (`90f36a1`, `107648c`, `75b12a2`): Painel, Clientes, Parcelas, Calendário e Notificações no design system das Redes Sociais, com tema claro/escuro partilhado (RsShell), tooltips do site em todo o lado e lógica/endpoints intactos. 1.º artigo do robô confirmado no ar após o deploy (regra do sync de conteúdo publicado aplicada).
 - 27 jul 2026 — **Sessão Insights completa (v4)** (`134dd49`…`f00b22f`): redesign «Vyvian Avena Design System v3» das Redes Sociais (dark/light); filtros 60/90/120 dias + agrupamento dia/semana/mês com eixos em todos os gráficos; lightbox/carrossel das capas; marca de água automática (favicon gold/verde) em todas as imagens geradas; campo «Correções de imagem» (regras permanentes no prompt); TEMA LIVRE; fotos no corpo posicionadas pela IA; **Banco de Imagens** (vista IMAGENS, salvar no lightbox, «Usar imagem do banco» sem duplicados, remoção apaga do R2 quando sem uso, selos «NO ARTIGO X»); descartar opção individual; **Banco de Palavras SEO** (keyword_bank alimentado/consumido pela IA, visitas por página via beacon com pathname, métricas no cron); tooltips do site (TipLayer, nunca cortados); prompts com parágrafos curtos/negrito comedido/público PT+BR/termos de pesquisa/coerência de tratamento/alts com keywords; toolbar sticky; **Nota da IA** (0-10 texto+SEO com motivo e melhorias, pós-Guardar); pré-visualização = página real do blogue (navbar/rodapé/prosa/CTA/Continuar a ler, sempre clara) com player «Ouvir este artigo»; **Narração ElevenLabs** no editor (voz Claudia, player dourado 1/1.25/1.5/2x); «Revisto pela Dra.» funcional (data/hora, desmarca se o texto mudar); título/descrição auto-crescem; **PUBLICAR**: fila no Worker (PUBLISH_KEY) + GitHub Actions a cada 15 min (md no formato do blogue, imagens do R2, narração com timestamps/leitura acompanhada, build com gate SEO, deploy, confirmação). Segredos: ELEVENLABS_API_KEY e PUBLISH_KEY no Worker; CLOUDFLARE_API_TOKEN/ELEVENLABS_API_KEY/PUBLISH_KEY no GitHub Actions. Migrações 0019-0024.
 

@@ -111,7 +111,7 @@ export default function Statistics() {
   const [theme, setTheme] = useState(() => localStorage.getItem('rs-theme') || 'dark');
   const scopeRef = useRef(null);
 
-  useEffect(() => { localStorage.setItem('rs-theme', theme); }, [theme]);
+  useEffect(() => { localStorage.setItem('rs-theme', theme); document.documentElement.setAttribute('data-adm-theme', theme); }, [theme]);
 
   // spotlight de pontos segue o rato (atualiza --mx/--my via rAF)
   useEffect(() => {

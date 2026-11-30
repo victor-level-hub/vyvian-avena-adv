@@ -1,0 +1,155 @@
+{
+  "result": {
+    "items": [
+      {
+        "id": "12f30b1f-7f34-4cee-b3a4-ea58f8fbd880",
+        "number": 447,
+        "metadata": {
+          "created_on": "2026-08-12T13:48:56.147577Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      },
+      {
+        "id": "9c7e475d-1934-4f98-980e-ae3a2d50032e",
+        "number": 446,
+        "metadata": {
+          "created_on": "2026-08-12T11:47:30.796836Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": false
+        },
+        "annotations": {
+          "workers/triggered_by": "secret"
+        }
+      },
+      {
+        "id": "9296bfa2-5cbc-4a00-9415-301fed130c63",
+        "number": 445,
+        "metadata": {
+          "created_on": "2026-08-09T13:39:36.084751Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      },
+      {
+        "id": "e8b33541-76fa-427e-88be-9eb1c2d0d009",
+        "number": 444,
+        "metadata": {
+          "created_on": "2026-08-09T13:32:30.293776Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      },
+      {
+        "id": "fde03921-23e7-4e4f-bd0e-7790848691b1",
+        "number": 443,
+        "metadata": {
+          "created_on": "2026-08-09T13:01:25.318164Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      },
+      {
+        "id": "674f47e2-349c-4257-adfb-143384aa7805",
+        "number": 442,
+        "metadata": {
+          "created_on": "2026-08-08T18:38:03.76646Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": false
+        },
+        "annotations": {
+          "workers/triggered_by": "secret"
+        }
+      },
+      {
+        "id": "ca75c2c5-3de4-4fd0-90ec-d19008e5839f",
+        "number": 441,
+        "metadata": {
+          "created_on": "2026-08-08T18:37:50.69887Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": false
+        },
+        "annotations": {
+          "workers/triggered_by": "secret"
+        }
+      },
+      {
+        "id": "3c93de29-fada-46ad-80de-31d11baa5ff6",
+        "number": 440,
+        "metadata": {
+          "created_on": "2026-08-08T12:24:37.636932Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      },
+      {
+        "id": "6c6a1c68-2ebf-4d52-80fc-f7908e603ffc",
+        "number": 439,
+        "metadata": {
+          "created_on": "2026-08-08T12:23:57.270404Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      },
+      {
+        "id": "e03abd37-5d11-4ccb-9b8d-ddb14460f096",
+        "number": 438,
+        "metadata": {
+          "created_on": "2026-08-08T12:23:08.872597Z",
+          "source": "wrangler",
+          "author_id": "554dfea93fc6b46eceed9795181ae0a8",
+          "author_email": "victor.abap@outlook.com",
+          "has_preview": true
+        },
+        "annotations": {
+          "workers/triggered_by": "version_upload"
+        }
+      }
+    ]
+  },
+  "success": true,
+  "errors": null,
+  "messages": null,
+  "result_info": {
+    "page": 1,
+    "per_page": 10,
+    "count": 10,
+    "total_count": 447
+  }
+}

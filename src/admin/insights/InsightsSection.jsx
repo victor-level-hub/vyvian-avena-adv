@@ -29,6 +29,23 @@ const AREA_COLOR = {
   comercial: '#9fc4b6', cobranca: '#c9a6bd', notarial: '#9fc4b6',
 };
 
+// Tamanho do público que cada tema serve — vem da IA (campo "alcance") e pesa
+// metade do score: um tema de nicho não passa dos 60.
+const ALCANCE = {
+  amplo: {
+    label: 'Público amplo', cor: '#8fce9f',
+    dica: 'Serve a maioria dos brasileiros em Portugal ou a planear mudar-se — é o tipo de tema que rende mais leituras, partilhas e contactos.',
+  },
+  medio: {
+    label: 'Público médio', cor: '#d4b585',
+    dica: 'Serve um subgrupo grande e bem definido do público (por ex. quem tem processo em curso, ou quem tem filhos menores).',
+  },
+  restrito: {
+    label: 'Público restrito', cor: '#e0a294',
+    dica: 'Nicho: só serve quem está numa situação pouco comum. Bom para indexação no Google, fraco para engajamento — por isso o score fica limitado a 60.',
+  },
+};
+
 const TIPO_LABEL = {
   governo: 'Governo', site: 'Site', blogue: 'Blogue',
   instagram: 'Instagram', midia: 'Mídia', escritorio: 'Escritório',
@@ -90,9 +107,10 @@ export default function InsightsSection() {
 
 // ============================================================ SUGESTÕES
 
-function ScoreMeter({ score, n }) {
+function ScoreMeter({ score, n, alcance }) {
+  const a = ALCANCE[alcance] || null;
   return (
-    <Tip w={250} label={`Potencial de engajamento ${score}/100 — combina volume de pesquisa, frescura da notícia e número de fontes que a confirmam.`}>
+    <Tip w={280} label={`Potencial de engajamento ${score}/100 — metade do peso é o TAMANHO do público${a ? ` (aqui: ${a.label.toLowerCase()})` : ''}; o resto é atualidade, urgência e cruzamento de fontes. Um tema de nicho não passa dos 60.`}>
       <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 6, cursor: 'help' }}>
         <span style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
           <span className="num" style={{ fontSize: 26, lineHeight: 1, background: 'var(--grad-gold)', WebkitBackgroundClip: 'text', backgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{score}</span>
@@ -107,6 +125,7 @@ function ScoreMeter({ score, n }) {
 function TopicCard({ topic, pos, gerando, bloqueado, onGerar }) {
   const [hover, setHover] = useState(false);
   const col = AREA_COLOR[topic.area] || 'var(--gold-soft)';
+  const alc = ALCANCE[topic.alcance] || null;
   const fontes = Array.isArray(topic.fontes) ? topic.fontes : [];
   const nomesFontes = fontes.map((f) => f.nome || f.url).filter(Boolean);
   const gerado = topic.estado === 'artigo_gerado' || !!topic.artigo_id;
@@ -128,6 +147,13 @@ function TopicCard({ topic, pos, gerando, bloqueado, onGerar }) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
               {topic.area && <span className="chip" style={{ borderColor: col + '66', background: col + '1f', color: col }}>{AREAS_LABEL[topic.area] || topic.area}</span>}
+              {alc && (
+                <Tip w={280} label={`${alc.dica}${topic.publico_alvo ? ` Quem é afetado: ${topic.publico_alvo}.` : ''}`}>
+                  <span className="chip" style={{ cursor: 'help', borderColor: alc.cor + '66', background: alc.cor + '1f', color: alc.cor }}>
+                    <Icon name="users" size={11} />{alc.label}
+                  </span>
+                </Tip>
+              )}
               {pos === 1 && <span className="chip chip-gold"><Icon name="spark" size={11} />Maior potencial</span>}
               {gerado && <span className="chip chip-ok"><Icon name="check" size={11} s={3} />Artigo gerado</span>}
             </div>
@@ -137,16 +163,21 @@ function TopicCard({ topic, pos, gerando, bloqueado, onGerar }) {
               <p style={{ fontSize: 13, lineHeight: 1.6, color: 'var(--fg-2)', marginTop: 13, paddingLeft: 13, borderLeft: '2px solid var(--edge-2)', fontStyle: 'italic', maxWidth: '62ch' }}>
                 <strong style={{ fontStyle: 'normal', fontWeight: 800, letterSpacing: '.04em', color: 'var(--gold)', fontSize: 11.5, textTransform: 'uppercase', display: 'block', marginBottom: 3 }}>Porquê agora</strong>
                 {topic.justificacao}
+                {topic.publico_alvo && (
+                  <span style={{ display: 'block', marginTop: 7, fontStyle: 'normal', fontSize: 12.5, color: 'var(--fg-3)' }}>
+                    <strong style={{ fontWeight: 800, color: alc ? alc.cor : 'var(--fg-2)' }}>Quem é afetado:</strong> {topic.publico_alvo}
+                  </span>
+                )}
               </p>
             )}
           </div>
           {topic.score != null && (
             <div className="only-desk" style={{ flex: 'none', textAlign: 'right', paddingTop: 4 }}>
-              <ScoreMeter score={topic.score} n={pos} />
+              <ScoreMeter score={topic.score} n={pos} alcance={topic.alcance} />
             </div>
           )}
         </div>
-        {topic.score != null && <div className="only-mob" style={{ marginTop: 16 }}><ScoreMeter score={topic.score} n={pos} /></div>}
+        {topic.score != null && <div className="only-mob" style={{ marginTop: 16 }}><ScoreMeter score={topic.score} n={pos} alcance={topic.alcance} /></div>}
         <hr className="rule" style={{ margin: '20px 0 16px' }} />
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           {fontes.length > 0 && (

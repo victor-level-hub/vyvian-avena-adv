@@ -1,0 +1,169 @@
+{
+  "result": {
+    "deployments": [
+      {
+        "id": "6b60a10f-99cc-41b5-9acb-7a81ea69bc95",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "12f30b1f-7f34-4cee-b3a4-ea58f8fbd880",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-12T13:48:56.782926Z"
+      },
+      {
+        "id": "030375c6-72ab-4bfe-a097-0d3bb47c452a",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "secret"
+        },
+        "versions": [
+          {
+            "version_id": "9c7e475d-1934-4f98-980e-ae3a2d50032e",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-12T11:47:30.796836Z"
+      },
+      {
+        "id": "cce58fd6-7e5e-447f-8fab-1c9a30528b12",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "9296bfa2-5cbc-4a00-9415-301fed130c63",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-09T13:39:36.785833Z"
+      },
+      {
+        "id": "93eb6227-3935-41cb-8ef8-705fa07ad94f",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "e8b33541-76fa-427e-88be-9eb1c2d0d009",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-09T13:32:30.938439Z"
+      },
+      {
+        "id": "518d0a5a-870e-48aa-b96b-026008e59801",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "fde03921-23e7-4e4f-bd0e-7790848691b1",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-09T13:01:26.006035Z"
+      },
+      {
+        "id": "c1dab1d5-2e98-4b79-9a1d-db51e22e59c1",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "secret"
+        },
+        "versions": [
+          {
+            "version_id": "674f47e2-349c-4257-adfb-143384aa7805",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-08T18:38:03.76646Z"
+      },
+      {
+        "id": "da1909c4-c2cc-47de-9bd6-964fd7f3da66",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "secret"
+        },
+        "versions": [
+          {
+            "version_id": "ca75c2c5-3de4-4fd0-90ec-d19008e5839f",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-08T18:37:50.69887Z"
+      },
+      {
+        "id": "29b54338-6eb4-41b4-b5de-f705d61ddaa0",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "3c93de29-fada-46ad-80de-31d11baa5ff6",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-08T12:24:38.146457Z"
+      },
+      {
+        "id": "efeb6efe-38c1-4354-acdf-5828e45b4cd2",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "6c6a1c68-2ebf-4d52-80fc-f7908e603ffc",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-08T12:23:57.853685Z"
+      },
+      {
+        "id": "302f0346-08f2-487a-8a85-bb707774a011",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "victor.abap@outlook.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "e03abd37-5d11-4ccb-9b8d-ddb14460f096",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-08-08T12:23:09.386389Z"
+      }
+    ]
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}
